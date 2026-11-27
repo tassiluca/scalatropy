@@ -3,7 +3,7 @@ package it.unibo.pslab.peers
 import scala.compiletime.Erased
 import scala.quoted.{ Expr, Quotes, Type }
 
-import it.unibo.pslab.network.CommunicationProtocol
+import it.unibo.pslab.network.{ CommunicationProtocol, PubSub }
 
 import upickle.default.{ readwriter, ReadWriter }
 
@@ -78,6 +78,9 @@ object Peers:
 
   type TiedWithSingle[P <: Peer] = { type Tie <: SingleLink[P, ?] }
   type TiedWithMultiple[P <: Peer] = { type Tie <: MultipleLink[P, ?] }
+
+  type TiedReactivelyWithMultiple[P <: Peer] = { type Tie <: MultipleLink[P, PubSub] }
+  type TiedReactivelyWithSingle[P <: Peer] = { type Tie <: SingleLink[P, PubSub] }
 
   sealed trait CommunicationProtocolCompliance[P <: Peer, R <: Peer] extends Erased
 
