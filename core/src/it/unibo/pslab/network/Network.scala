@@ -6,13 +6,6 @@ import it.unibo.pslab.peers.Peers.{ Peer, PeerTag }
 import cats.data.NonEmptyList
 
 /**
- * Marker trait to define communication protocols between peer types.
- * @example
- *   {{{trait IoT extends CommunicationProtocol}}}
- */
-trait CommunicationProtocol
-
-/**
  * The Network layer, implementing a [[CommunicationProtocol]], abstracting the underlying communication mechanism and
  * providing a uniform interface for sending and receiving messages between peers
  */

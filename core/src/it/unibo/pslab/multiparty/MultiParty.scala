@@ -5,11 +5,20 @@ import scala.compiletime.Erased
 import it.unibo.pslab.multiparty.Environment.Reference
 import it.unibo.pslab.multiparty.MultiParty.on
 import it.unibo.pslab.network.{ Codable, Network }
-import it.unibo.pslab.peers.Peers.{ CommunicationProtocolCompliance, Peer, PeerTag, TiedWithMultiple, TiedWithSingle }
+import it.unibo.pslab.peers.Peers.{
+  CommunicationProtocolCompliance,
+  Peer,
+  PeerTag,
+  TiedReactivelyWithMultiple,
+  TiedReactivelyWithSingle,
+  TiedWithMultiple,
+  TiedWithSingle,
+}
 
 import cats.MonadThrow
 import cats.data.NonEmptyList
 import cats.syntax.all.*
+import fs2.concurrent.Topic
 
 trait Label[+V] extends Erased
 
@@ -180,6 +189,26 @@ object MultiParty:
             .traverse_((peer, network) => network.sendToAny(selected, decision.res, peer))
           result <- body(selected)
         yield result
+
+      def flux[From <: TiedReactivelyWithMultiple[To], To <: TiedReactivelyWithSingle[From]](using
+        PeerTag[From],
+        PeerTag[To],
+        CommunicationProtocolCompliance[From, To]
+      )[V: Codable[F]](value: Topic[F, V] on From): F[Topic[F, V] on To] =
+        foldRuntimePeer(ifLocal = network =>
+          val Placement.Local(ref, topic) = value.runtimeChecked
+          // TODO: 
+          // 
+          //   1. subscribe to topic and forward messages to network
+          //   2. network subscribe to pub-sub via ref
+          ???
+        )(ifRemote = network =>
+          val Placement.Remote(res) = value.runtimeChecked
+          // TODO:
+          //   1. subscribe to network and forward messages to topic
+          //   2. topic subscribe to pub-sub via res
+          ???
+        )(default = Placement.Remote(value.res).pure)
 
       def comm[From <: TiedWithSingle[To], To <: TiedWithSingle[From]](using
           PeerTag[From],
