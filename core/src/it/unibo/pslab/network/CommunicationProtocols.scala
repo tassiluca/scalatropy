@@ -1,5 +1,21 @@
 package it.unibo.pslab.network
 
+/*
+ * Type level programming of Protocols:
+ *
+ *       CommunicationProtocol
+ *       ‾‾‾‾‾‾‾‾‾‾‾△‾‾‾‾‾‾‾‾‾
+ *        ┌─────────┴───────┐
+ *      Async              Sync
+ *      ‾‾‾‾‾              ‾‾‾‾
+ *   [WebSocket]          [HTTP]
+ *       △
+ *       |
+ *     PubSub
+ *     ‾‾‾‾‾‾
+ *     [MQTT]
+ */
+
 /**
  * Marker trait to define communication protocols between peer types.
  * @example
@@ -10,12 +26,8 @@ trait CommunicationProtocol
 type AnyProtocol = CommunicationProtocol
 type * = CommunicationProtocol
 
-trait MQTT extends CommunicationProtocol
+trait SyncProtocol extends CommunicationProtocol
 
-trait WebSocket extends CommunicationProtocol
+trait AsyncProtocol extends CommunicationProtocol
 
-trait Memory extends CommunicationProtocol
-
-trait PubSub extends CommunicationProtocol
-
-trait Sync extends CommunicationProtocol
+trait PubSub extends AsyncProtocol

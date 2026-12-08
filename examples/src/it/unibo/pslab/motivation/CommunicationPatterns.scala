@@ -8,8 +8,7 @@ import it.unibo.pslab.deployment.Deployment.tiedTo
 import it.unibo.pslab.libraries.all.*
 import it.unibo.pslab.multiparty.MultiParty
 import it.unibo.pslab.multiparty.MultiParty.on
-import it.unibo.pslab.network.MQTT
-import it.unibo.pslab.network.mqtt.MqttNetwork
+import it.unibo.pslab.network.mqtt.{ MQTT, MqttNetwork }
 import it.unibo.pslab.network.mqtt.MqttNetwork.Configuration
 import it.unibo.pslab.peers.Peers.{ toMultiple, toSingle, via }
 

@@ -1,6 +1,7 @@
 package it.unibo.pslab.smartgarden
 
-import it.unibo.pslab.network.{ MQTT, WebSocket }
+import it.unibo.pslab.network.mqtt.MQTT
+import it.unibo.pslab.network.ws.WebSocket
 import it.unibo.pslab.peers.Peers.*
 
 object SmartGardenArchitecture:

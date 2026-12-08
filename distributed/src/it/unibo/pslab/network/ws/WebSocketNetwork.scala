@@ -9,8 +9,8 @@ import it.unibo.pslab.network.{
   PeerId,
   PeerRef,
   ScalaTropyMessage,
-  WebSocket,
 }
+import it.unibo.pslab.network.AsyncProtocol
 import it.unibo.pslab.network.BaseNetwork.{ FirstArrivalMessages, IncomingMessages }
 import it.unibo.pslab.peers.Peers.{ Peer, PeerTag }
 
@@ -25,6 +25,8 @@ import org.http4s.ember.server.EmberServerBuilder
 import sttp.capabilities.fs2.Fs2Streams
 import sttp.client4.WebSocketStreamBackend
 import sttp.client4.httpclient.fs2.HttpClientFs2Backend
+
+trait WebSocket extends AsyncProtocol
 
 trait WebSocketNetwork[F[_], LP <: Peer] extends Network[F, LP, PeerRef], WebSocket
 

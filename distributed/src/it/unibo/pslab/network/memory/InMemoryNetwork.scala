@@ -3,7 +3,6 @@ package it.unibo.pslab.network.memory
 import it.unibo.pslab.multiparty.Environment.Reference
 import it.unibo.pslab.network.{
   BaseNetwork,
-  Memory,
   Network,
   NetworkError,
   NetworkMonitor,
@@ -20,6 +19,9 @@ import cats.data.NonEmptyList
 import cats.effect.kernel.{ Concurrent, Ref, Resource }
 import cats.effect.std.Console
 import cats.syntax.all.*
+import it.unibo.pslab.network.CommunicationProtocol
+
+trait Memory extends CommunicationProtocol
 
 trait InMemoryNetwork[F[_], LP <: Peer] extends Network[F, LP, PeerRef], Memory
 
