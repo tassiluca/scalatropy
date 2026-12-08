@@ -6,7 +6,6 @@ import scala.concurrent.duration.{ DurationLong, FiniteDuration }
 
 import it.unibo.pslab.network.{
   BaseNetwork,
-  MQTT,
   Network,
   NetworkError,
   NetworkMonitor,
@@ -16,6 +15,7 @@ import it.unibo.pslab.network.{
   PeerRef,
   ScalaTropyMessage,
 }
+import it.unibo.pslab.network.PubSub
 import it.unibo.pslab.network.BaseNetwork.{ FirstArrivalMessages, IncomingMessages }
 import it.unibo.pslab.peers.Peers.{ Peer, PeerTag }
 
@@ -30,6 +30,8 @@ import fs2.io.net.Network as Fs2Network
 import net.sigusr.mqtt.api.{ Message, Session, SessionConfig, TransportConfig }
 import net.sigusr.mqtt.api.QualityOfService.AtLeastOnce
 import upickle.default as upickle
+
+trait MQTT extends PubSub
 
 trait MqttNetwork[F[_], LP <: Peer] extends Network[F, LP, PeerRef], MQTT
 

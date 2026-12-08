@@ -7,8 +7,7 @@ import it.unibo.pslab.UpickleCodable.given
 import it.unibo.pslab.deployment.Deployment.tiedTo
 import it.unibo.pslab.multiparty.MultiParty
 import it.unibo.pslab.multiparty.MultiParty.{ coAnisotropicComm, isotropicComm, on, take }
-import it.unibo.pslab.network.MQTT
-import it.unibo.pslab.network.mqtt.MqttNetwork
+import it.unibo.pslab.network.mqtt.{ MQTT, MqttNetwork }
 import it.unibo.pslab.network.mqtt.MqttNetwork.Configuration
 import it.unibo.pslab.peers.Peers.{ toMultiple, toSingle, via }
 

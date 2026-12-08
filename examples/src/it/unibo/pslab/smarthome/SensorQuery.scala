@@ -5,10 +5,10 @@ import it.unibo.pslab.UpickleCodable.given
 import it.unibo.pslab.deployment.Deployment.tiedTo
 import it.unibo.pslab.multiparty.{ Label, MultiParty }
 import it.unibo.pslab.multiparty.MultiParty.*
-import it.unibo.pslab.network.{ MQTT, PeerId, WebSocket }
-import it.unibo.pslab.network.mqtt.MqttNetwork
+import it.unibo.pslab.network.PeerId
+import it.unibo.pslab.network.mqtt.{ MQTT, MqttNetwork }
 import it.unibo.pslab.network.mqtt.MqttNetwork.Configuration
-import it.unibo.pslab.network.ws.WebSocketNetwork
+import it.unibo.pslab.network.ws.{ WebSocket, WebSocketNetwork }
 import it.unibo.pslab.peers.Peers.{ *, given }
 
 import cats.{ Monad, MonadThrow }
