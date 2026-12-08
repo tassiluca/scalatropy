@@ -1,4 +1,4 @@
-package it.unibo.pslab.multiparty
+package it.unibo.pslab.experiments
 
 import scala.concurrent.duration.DurationInt
 
@@ -11,14 +11,14 @@ import fs2.Stream
 import fs2.concurrent.Topic
 
 trait Emitter[F[_], P <: Peer, A]:
-  type PeerId[P <: Peer]
+  type PeerId[R <: Peer]
   def emit(a: A): F[Unit]
   def emit(f: PartialFunction[PeerId[P], A]): F[Unit]
   def close: F[Unit]
 
 trait Receiver[F[_], A]:
   def subscribe: Resource[F, Stream[F, A]]
-  def foreach(f: A => F[Unit]): F[Unit]
+  def foreach(ft: A => F[Unit]): F[Unit]
 
 /**
  * A local, in-memory implementation of [[Emitter]] / [[Receiver]] backed by a single fs2 [[Topic]].
