@@ -28,7 +28,8 @@ import sttp.client4.httpclient.fs2.HttpClientFs2Backend
 
 trait WebSocket extends AsyncProtocol
 
-trait WebSocketNetwork[F[_], LP <: Peer] extends Network[F, LP, PeerRef], WebSocket
+trait WebSocketNetwork[F[_], LP <: Peer] extends Network[F, LP, PeerRef]:
+  type Protocol = WebSocket
 
 object WebSocketNetwork:
 

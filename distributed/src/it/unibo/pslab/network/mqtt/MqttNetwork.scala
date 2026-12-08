@@ -33,13 +33,14 @@ import upickle.default as upickle
 
 trait MQTT extends PubSub
 
-trait MqttNetwork[F[_], LP <: Peer] extends Network[F, LP, PeerRef], MQTT
+trait MqttNetwork[F[_], LP <: Peer] extends Network[F, LP, PeerRef]:
+  type Protocol = MQTT
 
 object MqttNetwork:
 
   case class Configuration(
       appId: String,
-      clientId: String = s"pslab-${UUID.randomUUID()}",
+      clientId: String = UUID.randomUUID().toString,
       initialWaitWindow: FiniteDuration = 5.seconds,
       keepAliveInterval: FiniteDuration = 250.millis,
   )

@@ -2,7 +2,7 @@ package it.unibo.pslab.deployment
 
 import scala.quoted.{ Expr, Quotes, Type }
 
-import it.unibo.pslab.network.{ CommunicationProtocol, Network }
+import it.unibo.pslab.network.Network
 import it.unibo.pslab.peers.Peers.{ extractArchitecturalLinksOf, Peer, PeerTag, TiedTo, TiedWithComm }
 
 /**
@@ -41,11 +41,9 @@ object Deployment:
        * @param network
        *   the network to use for communication
        */
-      infix def via[
-          Protocol >: Net <: CommunicationProtocol,
-          Net <: Network[F, Local, PeerId],
-      ](network: Net)(using Local <:< TiedWithComm[Remote, Protocol]): Unit =
-        localNetworks = localNetworks + (remoteTag -> network)
+      infix def via[Net <: Network[F, Local, PeerId]](network: Net)(using
+          Local <:< TiedWithComm[Remote, network.Protocol],
+      ): Unit = localNetworks = localNetworks + (remoteTag -> network)
 
     def networks: Map[PeerTag[?], Network[F, Local, PeerId]] = localNetworks
 
