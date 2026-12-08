@@ -1,19 +1,20 @@
 package it.unibo.pslab.network
 
 /*
- * Type level programming of Protocols:
+ * Type level programming hierarchy of Communication Protocols:
+ *
  *
  *       CommunicationProtocol
- *       ‾‾‾‾‾‾‾‾‾‾‾△‾‾‾‾‾‾‾‾‾
- *        ┌─────────┴───────┐
+ *       ‾‾‾‾‾‾‾‾‾‾△‾‾‾‾‾‾‾‾‾‾
+ *        ┌────────┴───────┐
  *      Async              Sync
- *      ‾‾‾‾‾              ‾‾‾‾
- *   [WebSocket]          [HTTP]
- *       △
- *       |
- *     PubSub
- *     ‾‾‾‾‾‾
- *     [MQTT]
+ *      ‾‾△‾‾              ‾‾‾‾
+ *        |
+ *      PubSub
+ *      ‾‾‾‾‾‾
+ * - Async: asynchronous communication protocols, e.g., WebSocket;
+ * - Sync: synchronous communication protocols, e.g., HTTP;
+ * - PubSub: publish-subscribe communication protocols, e.g., MQTT.
  */
 
 /**

@@ -23,7 +23,8 @@ import it.unibo.pslab.network.CommunicationProtocol
 
 trait Memory extends CommunicationProtocol
 
-trait InMemoryNetwork[F[_], LP <: Peer] extends Network[F, LP, PeerRef], Memory
+trait InMemoryNetwork[F[_], LP <: Peer] extends Network[F, LP, PeerRef]:
+  type Protocol = Memory
 
 object InMemoryNetwork:
   case class NetworkNotRegistered(peerId: PeerId) extends NetworkError(s"$peerId not registered in dispatcher")

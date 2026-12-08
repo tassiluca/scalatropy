@@ -74,13 +74,13 @@ object Peers:
   // later we can create a more advanced CommunicationProtocol comprising Sync and Async protocols.
 
   type TiedTo[P <: Peer] = { type Tie <: Quantifier[P, ?] }
-  type TiedWithComm[P <: Peer, Comm <: CommunicationProtocol] = { type Tie <: Quantifier[P, Comm] }
+  type TiedWithComm[P <: Peer, Comm <: CommunicationProtocol] = { type Tie <: Quantifier[P, ? >: Comm] }
 
   type TiedWithSingle[P <: Peer] = { type Tie <: SingleLink[P, ?] }
   type TiedWithMultiple[P <: Peer] = { type Tie <: MultipleLink[P, ?] }
 
-  type TiedReactivelyWithMultiple[P <: Peer] = { type Tie <: MultipleLink[P, PubSub] }
-  type TiedReactivelyWithSingle[P <: Peer] = { type Tie <: SingleLink[P, PubSub] }
+  type TiedPubSubWithMultiple[P <: Peer] = { type Tie <: MultipleLink[P, PubSub] }
+  type TiedPubSubWithSingle[P <: Peer] = { type Tie <: SingleLink[P, PubSub] }
 
   sealed trait CommunicationProtocolCompliance[P <: Peer, R <: Peer] extends Erased
 
