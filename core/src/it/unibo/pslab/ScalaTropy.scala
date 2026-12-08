@@ -5,7 +5,7 @@ import it.unibo.pslab.multiparty.{ Environment, MultiParty }
 import it.unibo.pslab.network.Network
 import it.unibo.pslab.peers.Peers.{ Peer, PeerTag }
 
-import cats.MonadThrow
+import cats.effect.Concurrent
 
 object ScalaTropy:
   export Deployment.*
@@ -31,11 +31,11 @@ object ScalaTropy:
    * @return
    *   a value that can be projected on a specific peer, given an appropriate deployment strategy.
    */
-  def apply[F[_]: MonadThrow, Result](program: MultiParty[F] ?=> F[Result]): ScalaTropy[F, Result] = Impl(program)
+  def apply[F[_], Result](program: MultiParty[F] ?=> F[Result]): ScalaTropy[F, Result] = Impl(program)
 
-  final private class Impl[F[_]: MonadThrow, Result](val program: MultiParty[F] ?=> F[Result])
+  final private class Impl[F[_], Result](val program: MultiParty[F] ?=> F[Result])
 
-  extension [F[_]: MonadThrow, Result, PeerId[_ <: Peer]](trope: ScalaTropy[F, Result])
+  extension [F[_]: Concurrent, Result, PeerId[_ <: Peer]](trope: ScalaTropy[F, Result])
 
     /**
      * Perform the End Point Projection of the ScalaTropy program on a specific peer type.
