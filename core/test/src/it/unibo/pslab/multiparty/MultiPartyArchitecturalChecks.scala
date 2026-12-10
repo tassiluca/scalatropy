@@ -11,12 +11,12 @@ class MultiPartyArchitecturalChecks extends AnyFunSpec with should.Matchers:
     import _root_.it.unibo.pslab.peers.Peers.*
     import _root_.it.unibo.pslab.multiparty.MultiParty
     import _root_.it.unibo.pslab.multiparty.MultiParty.*
-    import _root_.it.unibo.pslab.network.{ CommunicationProtocol, Codable }
+    import _root_.it.unibo.pslab.network.{ CommunicationProtocol, Codable, PubSub }
 
     import cats.Monad
     import cats.syntax.all.*
 
-    trait MQTT extends CommunicationProtocol
+    trait MQTT extends PubSub
     trait Memory extends CommunicationProtocol
   """
 

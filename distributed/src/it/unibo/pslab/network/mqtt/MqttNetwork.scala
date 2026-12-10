@@ -13,9 +13,9 @@ import it.unibo.pslab.network.{
   NoSuchPeers,
   PeerId,
   PeerRef,
+  PubSub,
   ScalaTropyMessage,
 }
-import it.unibo.pslab.network.PubSub
 import it.unibo.pslab.network.BaseNetwork.{ FirstArrivalMessages, IncomingMessages }
 import it.unibo.pslab.peers.Peers.{ Peer, PeerTag }
 

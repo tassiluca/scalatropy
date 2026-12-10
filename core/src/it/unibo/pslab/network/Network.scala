@@ -1,11 +1,11 @@
 package it.unibo.pslab.network
 
+import it.unibo.pslab.async.{ Emitter, Sink }
 import it.unibo.pslab.multiparty.Environment.Reference
 import it.unibo.pslab.peers.Peers.{ Peer, PeerTag }
 
 import cats.data.NonEmptyList
-import it.unibo.pslab.async.Sink
-import it.unibo.pslab.async.Emitter
+import cats.effect.kernel.Resource
 
 /**
  * The Network layer. It abstracts the underlying communication mechanism providing a uniform interface for sending and
@@ -66,6 +66,10 @@ trait PubSubNetwork[F[_], Local <: Peer, PeerId[P <: Peer]] extends Network[F, L
   /** Constraint this network to be based on pub/sub communication protocol. */
   override type Protocol <: PubSub
 
-  def push[V: Encodable[F], To <: Peer: PeerTag](emitter: Sink[F, V], reference: Reference): F[Unit]
+  // internally creates a pub/sub channel for the given reference and returns the write-side emitter, internally
+  // listens to the channels to send the received messages to the subscribers
+  def publisher[V: Encodable[F], To <: Peer: PeerTag](reference: Reference): Resource[F, Emitter[F, V]]
 
-  def pull[V: Decodable[F], From <: Peer: PeerTag](sink: Emitter[F, V], reference: Reference): F[Unit]
+  // internally creates a pub/sub channel for the given reference and returns the read-side sink, internally
+  // listens to the channels to send the received messages to the subscribers
+  def subscriber[V: Encodable[F], To <: Peer: PeerTag](reference: Reference): Resource[F, Sink[F, V]]

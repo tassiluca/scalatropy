@@ -13,15 +13,17 @@ class DeploymentChecks extends AnyFunSpec with should.Matchers:
     import _root_.it.unibo.pslab.multiparty.MultiParty
     import _root_.it.unibo.pslab.multiparty.MultiParty.*
     import _root_.it.unibo.pslab.peers.Peers.*
-    import _root_.it.unibo.pslab.network.{ Network, CommunicationProtocol }
+    import _root_.it.unibo.pslab.network.{ Network, CommunicationProtocol, PubSub }
     import cats.effect.IO
     import cats.Monad
 
-    trait MQTT extends CommunicationProtocol
+    trait MQTT extends PubSub
     trait WebSocket extends CommunicationProtocol
 
-    trait MQTTNetwork[F[_], P <: Peer] extends Network[F, P, [_ <: Peer] =>> Int] with MQTT
-    trait WebSocketNetwork[F[_], P <: Peer] extends Network[F, P, [_ <: Peer] =>> Int] with WebSocket
+    trait MQTTNetwork[F[_], P <: Peer] extends Network[F, P, [_ <: Peer] =>> Int]:
+      override type Protocol = MQTT
+    trait WebSocketNetwork[F[_], P <: Peer] extends Network[F, P, [_ <: Peer] =>> Int]:
+      override type Protocol = WebSocket
 
     type A <: { type Tie <: via[MQTT toSingle B] & via[MQTT toSingle C] }
     type B <: { type Tie <: via[MQTT toSingle A] & via[MQTT toSingle C] }
@@ -52,7 +54,6 @@ class DeploymentChecks extends AnyFunSpec with should.Matchers:
               tiedTo[C] via mqttNet
             """)
           compileErrors should have size 1
-          println(compileErrors.head.message)
           compileErrors.head.message should include:
             "Mismatch between expected and configured tied peers"
 
@@ -63,9 +64,8 @@ class DeploymentChecks extends AnyFunSpec with should.Matchers:
             tiedTo[C] via wsNet
           """)
           compileErrors should have size 1
-          println(compileErrors.head.message)
           compileErrors.head.message should include:
-            "Cannot prove that A <:< it.unibo.pslab.peers.Peers.TiedWithComm[C, Protocol]"
+            "Cannot prove that A <:< it.unibo.pslab.peers.Peers.TiedWithComm[C, wsNet.Protocol]"
 
         it("if wrong tie is provided"):
           val compileErrors: List[Error] = typeCheckErrors(commonCode + """

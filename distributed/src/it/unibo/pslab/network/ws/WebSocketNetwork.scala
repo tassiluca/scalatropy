@@ -1,6 +1,7 @@
 package it.unibo.pslab.network.ws
 
 import it.unibo.pslab.network.{
+  AsyncProtocol,
   BaseNetwork,
   Network,
   NetworkMonitor,
@@ -10,7 +11,6 @@ import it.unibo.pslab.network.{
   PeerRef,
   ScalaTropyMessage,
 }
-import it.unibo.pslab.network.AsyncProtocol
 import it.unibo.pslab.network.BaseNetwork.{ FirstArrivalMessages, IncomingMessages }
 import it.unibo.pslab.peers.Peers.{ Peer, PeerTag }
 
