@@ -2,26 +2,25 @@ package it.unibo.pslab.multiparty
 
 import scala.compiletime.Erased
 
+import it.unibo.pslab.async.{ Emitter, Sink }
 import it.unibo.pslab.multiparty.Environment.Reference
 import it.unibo.pslab.multiparty.MultiParty.on
-import it.unibo.pslab.network.{ Codable, Network }
+import it.unibo.pslab.network.{ Codable, Network, PubSubNetwork }
 import it.unibo.pslab.peers.Peers.{
   CommunicationProtocolCompliance,
   Peer,
   PeerTag,
-  TiedPubSubWithSingle,
   TiedPubSubWithMultiple,
+  TiedPubSubWithSingle,
   TiedWithMultiple,
   TiedWithSingle,
 }
-import it.unibo.pslab.async.{ Emitter, Sink }
 
-import cats.MonadThrow
+import cats.{ ~>, Monad, MonadThrow }
+import cats.arrow.FunctionK
 import cats.data.NonEmptyList
+import cats.effect.kernel.Resource
 import cats.syntax.all.*
-import it.unibo.pslab.async.Channels
-import cats.effect.Concurrent
-import it.unibo.pslab.network.PubSubNetwork
 
 trait Label[+V] extends Erased // todo: rename with a more explicative name, e.g., PeerType
 
@@ -141,7 +140,7 @@ object MultiParty:
     lang.coAnisotropicComm[From, To](value)
 
   // format: off
-  def make[F[_]: {Concurrent, MonadThrow}, P <: Peer: PeerTag, PeerId[_ <: Peer], Net <: Network[F, P, PeerId]](
+  def make[F[_]: MonadThrow, P <: Peer: PeerTag, PeerId[_ <: Peer], Net <: Network[F, P, PeerId]](
       env: Environment[F],
       networks: Map[PeerTag[?], Net],
   ): MultiParty[F] =
@@ -197,23 +196,21 @@ object MultiParty:
         local: PeerTag[From],
         remote: PeerTag[To],
         compliance: CommunicationProtocolCompliance[From, To],
-      )[V: Codable[F]]: F[(Emitter[F, V] on From, Sink[F, V] on To)] =
-        val resourceF = env.provide(local)
-        foldRuntimePeer(ifLocal = network =>
-          val pubSubNetwork = network.asInstanceOf[PubSubNetwork[F, From, Remote]]
+      )[V: Codable[F]]: Resource[F, (Emitter[F, V] on From, Sink[F, V] on To)] =
+        val referenceRes = Resource.eval(env.provide(local))
+        foldRuntimePeerK(Resource.liftK)(ifLocal = network =>
           for
-            reference <- resourceF
-            (emitter, sink) <- Channels.make[F, V]
-            _ <- pubSubNetwork.push[V, To](sink, reference)
+            pubSubNetwork <- Resource.eval(network.asPubSub) // todo: this should be theoretically inferred, somehow
+            reference <- referenceRes
+            emitter <- pubSubNetwork.publisher[V, To](reference)
           yield (Placement.Local(reference, emitter), Placement.Remote(reference))
         )(ifRemote = network =>
-          val pubSubNetwork = network.asInstanceOf[PubSubNetwork[F, To, Remote]]
           for
-            reference <- resourceF
-            (emitter, sink) <- Channels.make[F, V]
-            _ <- pubSubNetwork.pull[V, From](emitter, reference)
+            pubSubNetwork <- Resource.eval(network.asPubSub) // todo: this should be theoretically inferred, somehow
+            reference <- referenceRes
+            sink <- pubSubNetwork.subscriber[V, From](reference)
           yield (Placement.Remote(reference), Placement.Local(reference, sink))
-        )(default = resourceF.map(ref => (Placement.Remote(ref), Placement.Remote(ref))))
+        )(default = referenceRes.map(ref => (Placement.Remote(ref), Placement.Remote(ref))))
 
       def comm[From <: TiedWithSingle[To], To <: TiedWithSingle[From]](using
           PeerTag[From],
@@ -301,19 +298,30 @@ object MultiParty:
           yield Placement.Local(res, values.toMap),
         )(default = Placement.Remote(value.res).pure)
 
-      private type Handler[Result] = Net => F[Result]
+      def foldRuntimePeer[From <: Peer: PeerTag as sourcePeer, To <: Peer: PeerTag as targetPeer](
+        using CommunicationProtocolCompliance[From, To],
+      )[Result](ifLocal: Net => F[Result])(ifRemote: Net => F[Result])(default: => F[Result]): F[Result] =
+        foldRuntimePeerK(FunctionK.id)(ifLocal)(ifRemote)(default)
 
-      def foldRuntimePeer[From <: Peer: PeerTag as sourcePeer, To <: Peer: PeerTag as targetPeer](using
-          CommunicationProtocolCompliance[From, To],
-      )[Result](ifLocal: Handler[Result])(ifRemote: Handler[Result])(default: => F[Result]): F[Result] =
-        if runtimePeer <:< sourcePeer then networkOf(targetPeer) >>= ifLocal
-        else if runtimePeer <:< targetPeer then networkOf(sourcePeer) >>= ifRemote
+      def foldRuntimePeerK[From <: Peer: PeerTag as sourcePeer, To <: Peer: PeerTag as targetPeer](
+        using CommunicationProtocolCompliance[From, To],
+      )[G[_]: Monad, Result](
+        lift: F ~> G
+      )(ifLocal: Net => G[Result])(ifRemote: Net => G[Result])(default: => G[Result]): G[Result] =
+        if runtimePeer <:< sourcePeer then lift(networkOf(targetPeer)) >>= ifLocal
+        else if runtimePeer <:< targetPeer then lift(networkOf(sourcePeer)) >>= ifRemote
         else default
 
       def networkOf(remotePeer: PeerTag[?]): F[Net] =
         networks
           .collectFirst { case (peer, network) if remotePeer <:< peer => network }
           .liftTo[F](RuntimeException(s"No network found for $remotePeer. This should not happen, report this!"))
+
+      // todo: theoretically, this should not be necessary, but the compiler able to infer it!
+      extension (net: Net) private def asPubSub: F[PubSubNetwork[F, P, Remote]] = net match
+        case pubSub: PubSubNetwork[F, P, Remote] => pubSub.pure
+        case _ => MonadThrow[F].raiseError:
+          RuntimeException(s"Network $net is not a PubSubNetwork. This should not happen, report this!")
 
       private type Reachable = (Remote[Peer], Net)
 
