@@ -18,7 +18,7 @@ Always use repository-defined Mill commands from the repository root, instead of
 The final validation step of the project must be executed compiling and checking linting the code with the following command:
 
 ```bash
-./mill __.compile && __.fix --check && ./mill mill.scalalib.scalafmt/checkFormatAll && ./mill __.test
+./mill __.compile + __.fix --check + mill.scalalib.scalafmt/checkFormatAll + __.test
 ```
 
 If this fails, keep fixing and rerun it until it passes.

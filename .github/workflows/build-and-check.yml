@@ -15,8 +15,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ macos-15, ubuntu-24.04 ]
-        jdk: [ 17, 21, 25 ]
+        os: [macos-15, ubuntu-24.04]
+        jdk: [17, 21, 25]
     steps:
       - &checkout-repo
         name: Check out repository
@@ -33,7 +33,7 @@ jobs:
       - name: Assemble project
         run: ./mill examples.assembly
       - name: Linting
-        run: ./mill __.fix --check && ./mill mill.scalalib.scalafmt/checkFormatAll
+        run: ./mill __.fix --check + mill.scalalib.scalafmt/checkFormatAll
 
   evaluation:
     runs-on: ubuntu-26.04

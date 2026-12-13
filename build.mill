@@ -109,7 +109,9 @@ object git extends GitHooksModule {
   override def defaultTask(): String = "install"
 
   override def conventionalCommitTypes: List[String] =
-    "feat" :: "fix" :: "docs" :: "style" :: "refactor" :: "perf" :: "test" :: "chore" :: "build" :: Nil
+    "feat" :: "fix" :: "docs" :: "style" :: "refactor" :: "perf" :: "test" :: "chore" :: "build" :: "ci" :: Nil
 
-  override def preCommitExtraCommands: Seq[String] = Seq("./mill __.compile", "./mill __.fix --check")
+  override def preCommitExtraCommands: Seq[String] = Seq(
+    "__.compile + __.fix --check + mill.scalalib.scalafmt/checkFormatAll",
+  )
 }
