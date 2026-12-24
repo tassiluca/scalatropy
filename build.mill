@@ -6,15 +6,17 @@
 package build
 
 import mill.*
+import mill.{ Module, T, * }
 import scalalib.*
 import com.github.lolgab.mill.crossplatform.CrossPlatform
 import com.goyeau.mill.scalafix.ScalafixModule
 import mill.api.Task.Simple
 import mill.scalanativelib.ScalaNativeModule
 import mill.scalajslib.ScalaJSModule
+import mill.scalalib.scalafmt.ScalafmtModule
 import atn.mill.*
 
-trait CommonScala extends ScalaModule with ScalafixModule {
+trait CommonScala extends ScalaModule with ScalafixModule with ScalafmtModule {
   def scalaVersion = "3.9.0"
 
   def scalacOptions = Seq(
@@ -34,6 +36,12 @@ trait CommonScala extends ScalaModule with ScalafixModule {
     // but it's actually correct and works fine with the compiler, so we can ignore these warnings)
     "-Wconf:msg=Internal error in extracting SemanticDB:s",
   )
+
+  def build: T[Unit] = Task {
+    compile()
+    fix("--check")()
+    checkFormat()()
+  }
 }
 
 trait CommonTests extends TestModule.ScalaTest {
@@ -109,7 +117,9 @@ object git extends GitHooksModule {
   override def defaultTask(): String = "install"
 
   override def conventionalCommitTypes: List[String] =
-    "feat" :: "fix" :: "docs" :: "style" :: "refactor" :: "perf" :: "test" :: "chore" :: "build" :: Nil
+    "feat" :: "fix" :: "docs" :: "style" :: "refactor" :: "perf" :: "test" :: "chore" :: "build" :: "ci" :: Nil
 
-  override def preCommitExtraCommands: Seq[String] = Seq("./mill __.compile", "./mill __.fix --check")
+  override def preCommitExtraCommands: Seq[String] = Seq(
+    "__.compile + __.fix --check + mill.scalalib.scalafmt/checkFormatAll",
+  )
 }
