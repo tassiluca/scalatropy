@@ -4,10 +4,6 @@ on:
   workflow_call:
   workflow_dispatch:
 
-defaults:
-  run:
-    shell: bash
-
 jobs:
   build:
     name: Build
